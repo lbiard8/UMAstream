@@ -17,14 +17,15 @@
     "dist": "npm run build:client && npm run build:app && npm run build:audio && npm run fetch:cloudflared && electron-builder",
     "build:app": "node scripts/build-app.mjs",
     "build:audio": "cargo build --release --manifest-path native/audio-helper/Cargo.toml",
-    "build:client": "esbuild client/main.ts --bundle --format=esm --sourcemap --outfile=public/app.js",
+    "build:client": "esbuild client/main.ts --bundle --format=esm --sourcemap --outfile=public/app.js && npm run build:background",
     "fetch:cloudflared": "node scripts/fetch-cloudflared.mjs",
     "dev": "npm run build:client && tsx server/server.ts",
     "share": "npm run build:client && tsx server/server.ts --tunnel",
     "typecheck": "tsc",
     "shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/create-shortcut.ps1",
     "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1 public/logo.png assets/umastream.ico",
-    "icon:png": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-png-icon.ps1 public/logo.png assets/umastream.png"
+    "icon:png": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-png-icon.ps1 public/logo.png assets/umastream.png",
+    "build:background": "esbuild client/background/background.ts --bundle --format=esm --minify --sourcemap --outfile=public/background.js"
   },
   "build": {
     "appId": "com.umastream.app",
@@ -139,10 +140,12 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "@types/three": "0.187.0",
     "@types/ws": "^8.18.2",
     "electron": "^45.4.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "three": "0.187.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   }

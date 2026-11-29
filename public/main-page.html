@@ -9,6 +9,9 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Fond animé 3D derrière la page (client/background-loader.ts). Caché tant qu'il ne tourne pas. -->
+  <canvas id="background-canvas" aria-hidden="true" hidden></canvas>
+
   <!-- Les icônes viennent de icons.svg (<use href="icons.svg#nom">), dessinées une seule fois pour tout le site -->
   <header>
     <!-- alt="" : le logo est décoratif, le titre "UMAstream" est déjà lu par les lecteurs d'écran -->
@@ -186,11 +189,13 @@
 
     <p id="status" class="status"></p>
 
-    <!-- Application de bureau uniquement : lien discret vers la version navigateur (affiché par streamer-mode.ts) -->
+    <!-- Bas de page, pour tous : interrupteur du fond animé. Le lien vers la version navigateur n'est
+         affiché que dans l'application de bureau (par streamer-mode.ts). -->
     <p class="browser-version">
       <button id="browser-version-btn" type="button" class="link" hidden>
         <svg class="icon" aria-hidden="true"><use href="icons.svg#globe" /></svg><span>Ouvrir la version navigateur (moins complète)</span>
       </button>
+      <label class="check background-toggle"><input type="checkbox" id="background-toggle" /> Animation de fond</label>
     </p>
   </main>
 

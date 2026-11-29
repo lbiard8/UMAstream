@@ -22,6 +22,7 @@ export function icon(name: IconName): SVGSVGElement {
 /** Remplace le contenu d'un élément par une icône suivie d'un texte (textContent : jamais du HTML). */
 export function setIconText(element: HTMLElement, name: IconName, text: string) {
   const label = document.createElement("span");
+  label.className = "icon-label";
   label.textContent = text;
   element.replaceChildren(icon(name), label);
 }

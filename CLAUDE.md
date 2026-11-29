@@ -69,6 +69,12 @@ client/streamer/         streamer-mode (orchestre) · screen-capture (CaptureSou
 client/viewer/           viewer-mode (orchestre) · join-form · player (vidéo, son, bandeau) · viewer-connection
                          (RTCPeerConnection + demandes de relance) · options-panel (affiché seulement dans un salon) · stats ·
                          notice (carte « salon introuvable » / « stream terminé » + Réessayer)
+client/background-loader.ts  Décide si le fond animé tourne (case « Animation de fond », réduire les animations),
+                         le charge à la demande (public/background.js) et choisit le mode normal / eco
+client/background/       Fond animé 3D (Three.js 0.187, compilé à part : npm run build:background) : api.ts (contrat) ·
+                         background.ts (branche tout) · scene.ts (rendu toon + contour) · falling.ts (chute, calculs
+                         purs) · performance.ts (budgets : normal 28 objets / 60 i/s, eco 10 / 30 i/s, pause si caché) ·
+                         shapes/ (crystal, horseshoe : objets ORIGINAUX ; ajouter = un fichier + une ligne dans index.ts)
 client/desktop/          Appli seulement : audio-mixer (mélangeur, AudioWorklet public/pcm-worklet.js ; listes des
                          applis de vocal / noms lisibles pour les 3 systèmes) · screen-picker (choix d'écran)
 
@@ -115,6 +121,9 @@ maintenant sur `main` :
   plus d'`app-update.yml`), accueil (logo, 3 étapes, lien « version navigateur » en bas), carte d'impasse du
   spectateur, finitions (œil mot de passe, FPS, focus, cases 18 px), icônes SVG à la place des émojis.
   Écarté pour plus tard : TURN (#10), signature Apple (99 $/an).
+- **Fond animé 3D** (27/11/2026) : cristaux arc-en-ciel + fers à cheval originaux (pas de personnages
+  Umamusume : droits de Cygames, refusé), sur toutes les pages, mode eco pendant un stream / chez le spectateur qui
+  regarde, case pour le couper. Fait avec 3 agents en parallèle (formes / scène / intégration). Pas encore commité.
 - Reste : relancer le workflow, tests Mac (pote) et Linux (PC de l'utilisateur), tag `v0.2.0`, publication de la
   Release, fermer #23 et #27.
 
@@ -178,6 +187,10 @@ généré le lien), #26 son réglable par chaque spectateur.
 - README en fins de ligne CRLF : un remplacement par script doit en tenir compte.
 - Ubuntu récent : le gestionnaire de fichiers ne lance plus un programme (AppImage) par double-clic → d'où le
   `.deb`. Le `.deb` exige `linux.maintainer` (adresse noreply GitHub) et `homepage` dans package.json.
+- Fond animé : il se met en PAUSE quand la page est cachée (fenêtre réduite ou derrière les autres) ; une appli
+  de test lancée en arrière-plan ne dessine donc rien → tester l'aspect dans un Chrome headless (toujours visible).
+- CSS `:not(button) > .icon + .icon-label` : l'espace après une icône vise le libellé (classe icon-label), sinon un
+  compteur voisin (« En attente (0) ») prend aussi l'espace.
 - Git Bash → WSL : préfixer `MSYS_NO_PATHCONV=1` et passer par un script `.sh` (les commandes en ligne se cassent).
 
 ## Règles de travail avec l'utilisateur
@@ -187,3 +200,7 @@ généré le lien), #26 son réglable par chaque spectateur.
 - **Jamais de `git push`** ; ne pas committer sans qu'il le demande ; travailler sur la branche où il se trouve.
 - Ne jamais modifier les réglages de sécurité de Windows (pare-feu…) : lui donner la marche à suivre.
 - Tenir ce fichier à jour à la fin de chaque tâche importante.
+- **Après chaque mise à jour de l'appli** (code de la page, du serveur, d'Electron ou du programme natif) :
+  refaire l'installateur Windows avec `npm run dist` (fichier `release\UMAstream Setup x.y.z.exe`), vérifier qu'il
+  contient bien les fichiers à jour, et le dire à l'utilisateur. Pas besoin pour un changement de doc seule
+  (README, CLAUDE.md…). Il installe lui-même le .exe.

@@ -10,7 +10,8 @@ chacun garde la sienne, rappelée ici. Toutes autorisent leur redistribution, à
 |---|---|---|---|
 | [Electron](https://github.com/electron/electron) | 45.4.1 | MIT | Fenêtre de l'application (inclut Chromium, voir ci-dessous) |
 | [ws](https://github.com/websockets/ws) | 8.23.0 | MIT | Connexions WebSocket du serveur |
-| [cloudflared](https://github.com/cloudflare/cloudflared) | (téléchargé par `scripts/fetch-cloudflared.ps1`) | Apache-2.0 | Tunnel qui crée le lien internet |
+| [Three.js](https://github.com/mrdoob/three.js) | 0.187.0 | MIT | Fond animé 3D de la page (inclus dans `public/background.js`) |
+| [cloudflared](https://github.com/cloudflare/cloudflared) | (téléchargé par `scripts/fetch-cloudflared.mjs`) | Apache-2.0 | Tunnel qui crée le lien internet |
 
 Electron embarque Chromium et d'autres projets libres. Leurs licences complètes sont fournies avec l'application
 installée, dans les fichiers `LICENSE.electron.txt` et `LICENSES.chromium.html` (dossier d'installation).

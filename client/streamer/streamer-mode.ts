@@ -11,6 +11,7 @@
 //   diagnostics    le bouton 🔧 Diagnostic
 
 import type { AppBridge } from "../../shared/app-bridge.js";
+import { setBackgroundMode } from "../background-loader.js";
 import { $, setStatus } from "../core/dom.js";
 import { ShareError } from "../core/errors.js";
 import { SignalingClient, type SendMessage } from "../core/signaling.js";
@@ -82,6 +83,9 @@ async function goLive(password: string, source: CaptureSource, menus: QualityMen
     setStatus(err instanceof ShareError ? err.message : "Partage annulé.", err instanceof ShareError);
     return;
   }
+
+  // Capture réussie : le fond animé se fait discret pour laisser la puissance à l'encodage
+  setBackgroundMode("eco");
 
   const preview = $<HTMLVideoElement>("preview");
   preview.srcObject = capture.mediaStream;

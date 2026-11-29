@@ -9,6 +9,7 @@
 //   SignalingClient   la connexion au serveur, avec reconnexion automatique
 
 import type { ViewerQuality } from "../../shared/messages.js";
+import { setBackgroundMode } from "../background-loader.js";
 import { $, currentStatus, setStatus } from "../core/dom.js";
 import { SignalingClient, type SendMessage } from "../core/signaling.js";
 import { JoinForm } from "./join-form.js";
@@ -84,6 +85,7 @@ export function startViewerMode(roomId: string) {
         player.hide();
         showOptions(false);
         setStatus("Tu as été expulsé du stream.", true);
+        setBackgroundMode("normal"); // plus de vidéo : le fond animé reprend en entier
         signaling.stopReconnecting();
       },
       // Accepté par le streamer : on cache le formulaire et on affiche le lecteur
@@ -92,6 +94,7 @@ export function startViewerMode(roomId: string) {
         form.hide();
         player.show();
         showOptions(true);
+        setBackgroundMode("eco"); // la vidéo arrive : le fond animé se fait discret (moins de calcul)
         setStatus("En attente du flux vidéo…");
       },
       // Reconnecté au serveur : on a retrouvé notre place. Si la vidéo a décroché entre-temps,
@@ -110,6 +113,7 @@ export function startViewerMode(roomId: string) {
         player.hide();
         showOptions(false);
         form.reconnectionTooLate();
+        setBackgroundMode("normal");
         send({ type: "join-room", roomId });
       },
       signal: async (msg) => {
@@ -140,11 +144,13 @@ export function startViewerMode(roomId: string) {
           "Le stream est terminé",
           "Le streamer a arrêté de partager son écran. S'il relance un stream, il t'enverra un nouveau lien (ou clique sur Réessayer s'il a relancé le même).",
         );
+        setBackgroundMode("normal");
         signaling.stopReconnecting();
       },
       // Lien faux, ou stream terminé : rien à faire ici, sauf demander un nouveau lien
       "room-not-found": () => {
         form.hide();
+        setBackgroundMode("normal");
         notice.show(
           "Ce salon n'existe pas",
           "Le lien est peut-être incomplet, ou le stream est terminé. Demande un nouveau lien au streamer, puis ouvre-le.",

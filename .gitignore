@@ -7,3 +7,5 @@ native/audio-helper/target/
 vendor/
 public/app.js
 public/app.js.map
+public/background.js
+public/background.js.map

@@ -20,6 +20,24 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
+  /* Crée un « contexte d'empilement » propre au body : le canvas (z-index -1) passe alors derrière le
+     contenu, mais reste AU-DESSUS du fond de la page (sans cela, il pourrait disparaître sous ce fond). */
+  isolation: isolate;
+}
+
+/* Fond animé 3D (client/background-loader.ts) : tout l'écran, derrière tout, ne capte pas la souris.
+   Il est transparent : on voit le fond #0f1115 du body entre les objets. */
+#background-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: -1; pointer-events: none;
+  display: block;
+}
+/* Voile sombre par-dessus le canvas (mais sous le contenu) : plus foncé au centre, là où est le texte,
+   pour qu'il reste lisible. Affiché seulement quand le canvas l'est (les cartes .card ont leur propre fond opaque). */
+/* ::after (et non ::before) : à z-index égal, il est peint APRÈS le canvas, donc au-dessus de lui. */
+body:has(#background-canvas:not([hidden]))::after {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(15, 17, 21, 0.5) 0%, rgba(15, 17, 21, 0.2) 70%, rgba(15, 17, 21, 0.05) 100%);
 }
 
 header { text-align: center; padding: 32px 16px 8px; }
@@ -65,7 +83,7 @@ button:has(> .icon) { display: inline-flex; align-items: center; gap: 6px; }
 }
 
 /* Icône + texte hors d'un bouton (lien internet, bandeau…) : un petit espace entre les deux */
-:not(button) > .icon + span { margin-left: 0.35em; }
+:not(button) > .icon + .icon-label { margin-left: 0.35em; }
 
 /* Navigation au clavier : on voit toujours où l'on est */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -73,16 +91,34 @@ button:has(> .icon) { display: inline-flex; align-items: center; gap: 6px; }
 /* Cases à cocher : plus grandes (13 px par défaut, difficiles à viser) */
 input[type="checkbox"] { width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--accent); cursor: pointer; }
 
-/* Mot de passe + bouton pour l'afficher, collés */
-.password-field { display: inline-flex; align-items: stretch; }
-.password-field input { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.password-toggle { border-left: none; border-top-left-radius: 0; border-bottom-left-radius: 0; padding: 0 10px; color: var(--muted); }
+/* Mot de passe + bouton pour l'afficher : UN seul champ visuel. Le cadre est porté par le conteneur,
+   le texte et le bouton sont transparents dedans ; en tapant, le contour violet entoure les deux. */
+.password-field {
+  display: inline-flex; align-items: stretch;
+  background: #222631; border: 1px solid var(--border); border-radius: 8px;
+}
+.password-field:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
+.password-field input { border: none; background: transparent; }
+.password-field input:focus-visible { outline: none; } /* le contour est sur le conteneur */
+.password-toggle {
+  border: none; background: transparent; padding: 0 10px; color: var(--muted);
+  display: inline-flex; align-items: center;
+}
+.password-toggle:hover { color: var(--text); }
+.password-toggle:focus-visible { outline-offset: -3px; } /* reste dans le champ au clavier */
 .password-toggle[aria-pressed="true"] { color: var(--text); }
 
 /* Lien discret (version navigateur), sous la page */
 button.link { background: none; border: none; padding: 4px; color: var(--muted); font-size: 0.85rem; }
 button.link:hover { color: var(--text); text-decoration: underline; }
-.browser-version { text-align: center; margin: 24px 0 0; }
+.browser-version {
+  text-align: center; margin: 24px 0 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px;
+}
+/* Interrupteur « Animation de fond » : petit et gris, comme le lien d'à côté */
+.browser-version .check { font-size: 0.85rem; color: var(--muted); gap: 6px; }
+.browser-version .check input[type="checkbox"] { width: 14px; height: 14px; }
+.browser-version .check:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 button.primary { background: var(--accent); border-color: var(--accent); font-weight: 600; }
 button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
 
@@ -228,6 +264,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
 .steps {
   margin: 0 0 16px; padding: 14px 16px 14px 36px; color: var(--muted);
   border: 1px dashed var(--border); border-radius: 12px; line-height: 1.6;
+  background: rgba(24, 27, 34, 0.9); /* opaque : le fond animé ne passe pas derrière le texte */
 }
 .steps b { color: var(--text); font-weight: 600; }
 .streamer-layout.is-live .steps { display: none; }

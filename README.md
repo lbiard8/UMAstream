@@ -230,6 +230,9 @@ téléchargeables en bas du résumé du lancement (« Artifacts »).
   d'UMAstream… », puis la page s'affiche une fois le lien internet prêt (quelques secondes). Relancer l'icône
   alors qu'elle est ouverte ramène simplement la fenêtre au premier plan.
   Tout en bas, le lien **Ouvrir la version navigateur** ouvre la même page dans ton navigateur.
+- **Animation de fond** : des objets en 3D tombent doucement derrière la page (plus discrets pendant un stream,
+  pour laisser la puissance à la vidéo). La case **Animation de fond**, tout en bas de la page, la coupe (choix
+  retenu) ; elle est coupée d'office si ton système demande de réduire les animations.
 - **Version navigateur** : double-clic sur **UMAstream (navigateur)**. Le navigateur s'ouvre sur
   `http://localhost:3000` ; une fenêtre de terminal s'ouvre aussi, réduite dans la barre des tâches
   (`UMAstream.cmd`, à la racine du projet, fait la même chose).
@@ -550,6 +553,8 @@ server/              server.ts (démarrage) · signaling.ts (connexions WebSocke
                      par message) · rooms.ts (salons, salle d'attente, reconnexions) · keepalive.ts (ping 30 s) ·
                      password.ts · limits.ts · network.ts (IP locale, tunnel) · static-files.ts · config.ts
 client/main.ts       Point d'entrée de la page : mode streamer ou mode spectateur
+client/background-loader.ts  Décide si le fond animé tourne (case, préférence du système) et le charge à la demande
+client/background/   Fond animé 3D (Three.js), compilé à part dans public/background.js
 client/core/         Outils communs : connexion au serveur (signaling.ts), WebRTC, qualités, préférences
 client/streamer/     Le streamer : capture de l'écran, connexions des spectateurs, salle d'attente, panneaux
 client/viewer/       Le spectateur : formulaire, lecteur, connexion vidéo, options, stats
@@ -558,7 +563,7 @@ electron/            main.ts (fenêtre, serveur intégré) · platform.ts (diff�
                      native-helper.ts (lance umastream-audio) · screen-sources.ts (choix d'écran) · ipc.ts ·
                      preload.ts (le pont entre la page et Electron)
 native/audio-helper/ umastream-audio (Rust) : main.rs (les 4 commandes) + os_windows.rs, os_macos.rs, os_linux.rs
-public/              main-page.html (servie sur "/"), style.css, logo.png, pcm-worklet.js, app.js (généré)
+public/              main-page.html (servie sur "/"), style.css, logo.png, pcm-worklet.js, app.js et background.js (générés)
 assets/              umastream.ico (Windows) et umastream.png (macOS, Linux), générées à partir de public/logo.png
 scripts/             build-app.mjs (compile l'appli), fetch-cloudflared.mjs, make-icon.ps1, make-png-icon.ps1,
                      create-shortcut.ps1
