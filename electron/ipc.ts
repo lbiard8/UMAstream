@@ -25,6 +25,7 @@ export function registerIpc({ screens, native, sendToPage, openInBrowser, update
 
   ipcMain.handle("sources:list", () => screens.list());
   ipcMain.handle("sources:select", (_event, id: string) => screens.select(id));
+  ipcMain.handle("sources:system-picker", () => screens.usesSystemPicker());
 
   ipcMain.handle("audio:list", async (): Promise<AudioApp[]> => {
     // On ne se propose pas soi-même : ni les processus de cette appli, ni une autre appli UMAstream ouverte

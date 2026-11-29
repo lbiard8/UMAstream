@@ -87,8 +87,12 @@ première fois avec « Apple n'a pas pu vérifier… » ou « impossible d'ouvri
 Ce blocage n'arrive qu'au premier lancement.
 
 **4. Les autorisations**, demandées par macOS au premier stream :
-- **Enregistrement de l'écran** : macOS t'envoie dans **Réglages Système → Confidentialité et sécurité →
-  Enregistrement de l'écran et de l'audio système**. Active **UMAstream**, puis **quitte et relance** l'appli.
+- **Partager l'écran** : sur **macOS 15 ou plus récent**, c'est la fenêtre de partage de macOS qui s'ouvre à
+  « Partager mon écran » : choisis l'écran ou la fenêtre, macOS s'occupe de l'autorisation. Sur un macOS plus
+  ancien, macOS t'envoie dans **Réglages Système → Confidentialité et sécurité → Enregistrement de l'écran** :
+  active **UMAstream**, puis **quitte (Cmd+Q) et relance** l'appli (l'autorisation ne compte qu'au lancement
+  suivant). Lance toujours UMAstream **depuis Applications**, pas depuis le `.dmg` : sinon macOS ne le reconnaît
+  pas d'un lancement à l'autre et redemande sans cesse.
 - **Enregistrer l'audio d'autres applications** (pour le son par application, macOS 14.2+) : clique sur
   **Autoriser**.
 

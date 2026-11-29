@@ -13,6 +13,13 @@ export interface PlatformInfo {
   windowIcon: string | null;
   /** Le système permet-il le son par application ? */
   appAudioSupported(): boolean;
+  /**
+   * Utiliser la fenêtre de partage d'écran DU SYSTÈME plutôt que nos miniatures ? (macOS 15+ : c'est
+   * macOS qui gère alors l'autorisation, sans redemander en boucle.)
+   */
+  usesSystemPicker(): boolean;
+  /** Adresse du réglage « enregistrement de l'écran » du système (null si le système n'en a pas). */
+  screenPermissionSettings: string | null;
 }
 
 /** Version du noyau sous forme de nombres : "23.2.0" -> [23, 2, 0]. */
@@ -28,6 +35,8 @@ const windows: PlatformInfo = {
   windowIcon: "assets/umastream.ico",
   // "Process loopback" : Windows 11, ou Windows 10 build 20348+ ("10.0.22631" -> 22631)
   appAudioSupported: () => (kernelVersion()[2] ?? 0) >= 20348,
+  usesSystemPicker: () => false,
+  screenPermissionSettings: null,
 };
 
 const macos: PlatformInfo = {
@@ -39,6 +48,9 @@ const macos: PlatformInfo = {
     const [major = 0, minor = 0] = kernelVersion();
     return major > 23 || (major === 23 && minor >= 2);
   },
+  // Fenêtre de choix d'Apple : macOS 15+, c'est-à-dire le noyau Darwin 24+
+  usesSystemPicker: () => (kernelVersion()[0] ?? 0) >= 24,
+  screenPermissionSettings: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
 };
 
 const linux: PlatformInfo = {
@@ -47,6 +59,8 @@ const linux: PlatformInfo = {
   windowIcon: "assets/umastream.png",
   // PulseAudio ou PipeWire : présents sur presque tous les bureaux Linux (sinon la liste reste vide)
   appAudioSupported: () => true,
+  usesSystemPicker: () => false,
+  screenPermissionSettings: null,
 };
 
 export const currentPlatform: PlatformInfo =

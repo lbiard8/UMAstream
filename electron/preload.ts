@@ -9,6 +9,7 @@ const bridge: AppBridge = {
   audioSupported: () => ipcRenderer.invoke("audio:supported"),
   listScreenSources: () => ipcRenderer.invoke("sources:list"),
   selectScreenSource: (id) => ipcRenderer.invoke("sources:select", id),
+  usesSystemPicker: () => ipcRenderer.invoke("sources:system-picker"),
   listAudioApps: () => ipcRenderer.invoke("audio:list"),
   startAudioCapture: (pid) => ipcRenderer.invoke("audio:start", pid),
   stopAudioCapture: (pid) => ipcRenderer.invoke("audio:stop", pid),

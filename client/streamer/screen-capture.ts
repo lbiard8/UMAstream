@@ -56,15 +56,20 @@ export function desktopCaptureSource(
 ): CaptureSource {
   return {
     async capture(quality) {
-      const sourceId = await pickScreenSource(app);
-      if (!sourceId) throw new Error("Partage annulé");
-      try {
-        await app.selectScreenSource(sourceId); // rouvre d'abord une fenêtre réduite
-      } catch (err) {
-        // Message utile (ex. fenêtre impossible à rouvrir) plutôt qu'un simple "annulé"
-        throw new ShareError(
-          err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(err),
-        );
+      // macOS 15+ : c'est macOS qui affiche sa fenêtre de partage, au moment de getDisplayMedia().
+      // Ailleurs : notre fenêtre de miniatures, puis on dit à l'appli quelle source capturer.
+      if (!(await app.usesSystemPicker())) {
+        try {
+          const sourceId = await pickScreenSource(app);
+          if (!sourceId) throw new Error("Partage annulé");
+          await app.selectScreenSource(sourceId); // rouvre d'abord une fenêtre réduite
+        } catch (err) {
+          if (err instanceof Error && err.message === "Partage annulé") throw err;
+          // Message utile (autorisation macOS, fenêtre impossible à rouvrir…) plutôt qu'un simple "annulé"
+          throw new ShareError(
+            err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, "") : String(err),
+          );
+        }
       }
       const captured = await displayMedia(quality, false);
       // Une COPIE de la piste du mélangeur : arrêter l'ancienne capture (changer d'écran, arrêter)

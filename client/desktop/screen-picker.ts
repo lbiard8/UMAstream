@@ -11,12 +11,8 @@ export async function pickScreenSource(app: ScreenSourceApi): Promise<string | n
   const windows = document.getElementById("picker-windows")!;
   const cancelBtn = document.getElementById("picker-cancel")!;
 
-  let sources: ScreenSource[];
-  try {
-    sources = await app.listScreenSources();
-  } catch {
-    return null;
-  }
+  // Une erreur (ex. autorisation macOS refusée) remonte à l'appelant, qui affiche son message
+  const sources: ScreenSource[] = await app.listScreenSources();
 
   return new Promise((resolve) => {
     const finish = (id: string | null) => {

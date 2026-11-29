@@ -31,6 +31,8 @@ export interface ScreenSourceApi {
   listScreenSources(): Promise<ScreenSource[]>;
   /** Choisit la source que le prochain getDisplayMedia() capturera (rouvre d'abord une fenêtre réduite). */
   selectScreenSource(id: string): Promise<void>;
+  /** Le système affiche-t-il sa propre fenêtre de choix (macOS 15+) ? La page saute alors la sienne. */
+  usesSystemPicker(): Promise<boolean>;
 }
 
 /** Capture du son, application par application. */

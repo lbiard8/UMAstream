@@ -82,7 +82,8 @@ client/desktop/          Appli seulement : audio-mixer (mélangeur, AudioWorklet
 electron/main.ts         Appli : fenêtre, instance unique, port libre, import de server.js APRÈS les variables d'env
 electron/platform.ts     SEUL endroit qui connaît Windows / macOS / Linux : suffixe .exe, icône, son par appli possible ?
 electron/native-helper.ts NativeHelper : lance umastream-audio (list, capture, windows, restore)
-electron/screen-sources.ts ScreenSources : liste (+ fenêtres réduites Windows), select, setDisplayMediaRequestHandler
+electron/screen-sources.ts ScreenSources : liste (+ fenêtres réduites Windows), select, setDisplayMediaRequestHandler ;
+                         macOS 15+ : fenêtre de partage d'Apple (useSystemPicker) ; autorisation vérifiée avant de lister
 electron/update-checker.ts UpdateChecker (#31) : GitHub releases/latest (sans brouillons ni bêtas) vs version de
                          l'appli (isNewer, gère -beta.N) ; l'adresse ouverte doit être une page de NOTRE dépôt
 electron/ipc.ts          Relie chaque canal ipcMain au bon service
@@ -129,6 +130,9 @@ maintenant sur `main` :
   regarde, case pour le couper. Fait avec 3 agents en parallèle (formes / scène / intégration). Pas encore commité.
 - **#31 nouvelle version** (29/11/2026) : bandeau dans l'appli de bureau, page GitHub ouverte dans le navigateur.
   Testé avec UMASTREAM_TEST_VERSION=0.0.9 (variable lue seulement hors appli installée). Pas encore commité.
+- **Mac : autorisation demandée en boucle** (29/11/2026, pote sous macOS 27) : fenêtre de choix d'Apple sur
+  macOS 15+ (la page saute nos miniatures) ; sinon autorisation vérifiée (refusée -> réglage ouvert + message).
+  Testé : Windows inchangé. Mac : à faire tester (nouveau .dmg via GitHub Actions). Pas encore commité.
 - Reste : relancer le workflow, tests Mac (pote) et Linux (PC de l'utilisateur), tag `v0.2.0`, publication de la
   Release, fermer #23 et #27.
 
@@ -198,6 +202,9 @@ généré le lien), #26 son réglable par chaque spectateur.
   de test lancée en arrière-plan ne dessine donc rien → tester l'aspect dans un Chrome headless (toujours visible).
 - CSS `:not(button) > .icon + .icon-label` : l'espace après une icône vise le libellé (classe icon-label), sinon un
   compteur voisin (« En attente (0) ») prend aussi l'espace.
+- macOS : demander les miniatures d'écran (`desktopCapturer.getSources`) sans autorisation relance la question à
+  chaque fois ; l'autorisation d'enregistrer l'écran ne compte qu'au lancement suivant ; lancée depuis le .dmg,
+  l'appli est « transloquée » et macOS ne la reconnaît pas. D'où la fenêtre d'Apple (`useSystemPicker`, 15+).
 - Git Bash → WSL : préfixer `MSYS_NO_PATHCONV=1` et passer par un script `.sh` (les commandes en ligne se cassent).
 
 ## Règles de travail avec l'utilisateur

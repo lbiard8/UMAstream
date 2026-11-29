@@ -40,7 +40,7 @@ const BUNDLED_CLOUDFLARED = BIN_DIR ? join(BIN_DIR, exe("cloudflared")) : join(A
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 
 const native = new NativeHelper(AUDIO_HELPER, currentPlatform);
-const screens = new ScreenSources(native);
+const screens = new ScreenSources(native, currentPlatform);
 
 /** Premier port libre à partir de `start` (3000 est peut-être déjà pris par la version navigateur). */
 async function findFreePort(start: number): Promise<number> {

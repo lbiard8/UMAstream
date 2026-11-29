@@ -2,15 +2,29 @@
 // Electron n'a pas la fenêtre de choix de Chrome : la page affiche la nôtre (miniatures), puis
 // demande la source choisie ; getDisplayMedia() déclenche ensuite le gestionnaire installé ici, qui la fournit.
 
-import { app, desktopCapturer, type Session } from "electron";
+import { app, desktopCapturer, shell, systemPreferences, type Session } from "electron";
 import type { ScreenSource } from "../shared/app-bridge.js";
 import type { WindowHelper } from "./native-helper.js";
+import type { PlatformInfo } from "./platform.js";
+
+/** Message montré tel quel dans la page quand macOS refuse l'enregistrement de l'écran. */
+export const SCREEN_PERMISSION_MESSAGE =
+  "macOS n'autorise pas encore UMAstream à enregistrer l'écran. Dans Réglages Système (ouverts à l'instant), " +
+  "active UMAstream dans « Enregistrement de l'écran », puis quitte UMAstream (Cmd+Q) et relance-le.";
 
 export class ScreenSources {
   private selectedSourceId: string | null = null;
 
-  /** windows : pour proposer (et rouvrir) les fenêtres réduites. */
-  constructor(private readonly windows: WindowHelper) {}
+  /** windows : pour proposer (et rouvrir) les fenêtres réduites ; platform : pour la fenêtre d'Apple. */
+  constructor(
+    private readonly windows: WindowHelper,
+    private readonly platform: PlatformInfo,
+  ) {}
+
+  /** La page doit-elle sauter sa propre fenêtre de choix (le système affiche la sienne) ? */
+  usesSystemPicker(): boolean {
+    return this.platform.usesSystemPicker();
+  }
 
   /** Branche le choix sur les getDisplayMedia() de la page. */
   install(session: Session) {
@@ -21,11 +35,14 @@ export class ScreenSources {
       const source = sources.find((s) => s.id === id);
       // Sans source : getDisplayMedia() échoue dans la page, comme une fenêtre de choix annulée
       callback(source ? { video: source } : {});
-    });
+    }, { useSystemPicker: this.platform.usesSystemPicker() });
+    // useSystemPicker : sur macOS 15+, macOS affiche SA fenêtre de partage d'écran à chaque
+    // getDisplayMedia() et ce gestionnaire n'est pas appelé (ailleurs, l'option est ignorée).
   }
 
   /** Écrans et fenêtres partageables, avec une miniature. */
   async list(): Promise<ScreenSource[]> {
+    this.ensureScreenPermission();
     const sources = await desktopCapturer.getSources({
       types: ["screen", "window"],
       thumbnailSize: { width: 320, height: 180 },
@@ -77,5 +94,20 @@ export class ScreenSources {
       }
     }
     throw new Error("Impossible de rouvrir cette fenêtre : rouvre-la toi-même, puis réessaie.");
+  }
+
+  /**
+   * macOS : si l'enregistrement de l'écran a été refusé, chaque demande de miniatures relancerait la
+   * question en boucle. On s'arrête net, on ouvre le bon réglage et on explique quoi faire.
+   * (« not-determined » = jamais demandé : on laisse macOS poser la question une fois.)
+   */
+  private ensureScreenPermission() {
+    const settings = this.platform.screenPermissionSettings;
+    if (!settings) return;
+    const status = systemPreferences.getMediaAccessStatus("screen");
+    if (status === "denied" || status === "restricted") {
+      void shell.openExternal(settings);
+      throw new Error(SCREEN_PERMISSION_MESSAGE);
+    }
   }
 }
