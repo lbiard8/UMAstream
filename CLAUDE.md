@@ -76,12 +76,15 @@ client/background/       Fond animé 3D (Three.js 0.187, compilé à part : npm 
                          purs) · performance.ts (budgets : normal 28 objets / 60 i/s, eco 10 / 30 i/s, pause si caché) ·
                          shapes/ (crystal, horseshoe : objets ORIGINAUX ; ajouter = un fichier + une ligne dans index.ts)
 client/desktop/          Appli seulement : audio-mixer (mélangeur, AudioWorklet public/pcm-worklet.js ; listes des
-                         applis de vocal / noms lisibles pour les 3 systèmes) · screen-picker (choix d'écran)
+                         applis de vocal / noms lisibles pour les 3 systèmes) · screen-picker (choix d'écran) · update-banner (bandeau « nouvelle version » :
+                         Télécharger / Plus tard / Ignorer, vérifié au démarrage puis toutes les 24 h)
 
 electron/main.ts         Appli : fenêtre, instance unique, port libre, import de server.js APRÈS les variables d'env
 electron/platform.ts     SEUL endroit qui connaît Windows / macOS / Linux : suffixe .exe, icône, son par appli possible ?
 electron/native-helper.ts NativeHelper : lance umastream-audio (list, capture, windows, restore)
 electron/screen-sources.ts ScreenSources : liste (+ fenêtres réduites Windows), select, setDisplayMediaRequestHandler
+electron/update-checker.ts UpdateChecker (#31) : GitHub releases/latest (sans brouillons ni bêtas) vs version de
+                         l'appli (isNewer, gère -beta.N) ; l'adresse ouverte doit être une page de NOTRE dépôt
 electron/ipc.ts          Relie chaque canal ipcMain au bon service
 electron/preload.ts      Pont contextIsolation/sandbox -> window.umastreamApp
 native/audio-helper/     umastream-audio (Rust) : main.rs = les 4 commandes + trait Platform ; common.rs (types JSON,
@@ -124,6 +127,8 @@ maintenant sur `main` :
 - **Fond animé 3D** (27/11/2026) : cristaux arc-en-ciel + fers à cheval originaux (pas de personnages
   Umamusume : droits de Cygames, refusé), sur toutes les pages, mode eco pendant un stream / chez le spectateur qui
   regarde, case pour le couper. Fait avec 3 agents en parallèle (formes / scène / intégration). Pas encore commité.
+- **#31 nouvelle version** (29/11/2026) : bandeau dans l'appli de bureau, page GitHub ouverte dans le navigateur.
+  Testé avec UMASTREAM_TEST_VERSION=0.0.9 (variable lue seulement hors appli installée). Pas encore commité.
 - Reste : relancer le workflow, tests Mac (pote) et Linux (PC de l'utilisateur), tag `v0.2.0`, publication de la
   Release, fermer #23 et #27.
 
@@ -187,6 +192,8 @@ généré le lien), #26 son réglable par chaque spectateur.
 - README en fins de ligne CRLF : un remplacement par script doit en tenir compte.
 - Ubuntu récent : le gestionnaire de fichiers ne lance plus un programme (AppImage) par double-clic → d'où le
   `.deb`. Le `.deb` exige `linux.maintainer` (adresse noreply GitHub) et `homepage` dans package.json.
+- Fond animé : régler la taille de la scène AVANT de placer les objets (sinon caméra carrée -> objets groupés au
+  centre). Étalement : suite du nombre d'or au démarrage, « meilleur de 4 essais » à chaque réapparition.
 - Fond animé : il se met en PAUSE quand la page est cachée (fenêtre réduite ou derrière les autres) ; une appli
   de test lancée en arrière-plan ne dessine donc rien → tester l'aspect dans un Chrome headless (toujours visible).
 - CSS `:not(button) > .icon + .icon-label` : l'espace après une icône vise le libellé (classe icon-label), sinon un

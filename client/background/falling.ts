@@ -129,7 +129,53 @@ export function isBelowScreen(object: FallingObject, viewAt: ViewAt): boolean {
   return object.y < -(viewAt(object.z).halfHeight + margin(object.size));
 }
 
-/** Crée les objets du démarrage, répartis sur tout l'écran. */
+// --- Étalement : éviter que les objets se regroupent ---------------------------------
+// Le pur hasard fait souvent des « paquets ». Deux règles simples répartissent mieux les objets :
+//  - au démarrage, chaque objet prend une place le long de la largeur avec la « suite du nombre d'or » :
+//    quel que soit le nombre d'objets affichés (28 en normal, 10 en éco), ils couvrent toute la largeur ;
+//  - quand un objet réapparaît en haut, on tire plusieurs places au hasard et on garde celle qui est la
+//    plus loin des autres objets.
+
+/** Nombre de places essayées quand un objet réapparaît (plus = plus régulier, mais moins de surprise). */
+const CANDIDATES = 4;
+const GOLDEN_RATIO = 0.6180339887;
+
+/** Position à l'écran, de -1 (gauche / bas) à 1 (droite / haut), quelle que soit la profondeur. */
+function onScreen(object: FallingObject, viewAt: ViewAt): { x: number; y: number } {
+  const { halfWidth, halfHeight } = viewAt(object.z);
+  return { x: object.baseX / halfWidth, y: object.y / halfHeight };
+}
+
+/** Distance (à l'écran) entre un objet et le plus proche des autres. */
+function gapToOthers(object: FallingObject, others: readonly FallingObject[], viewAt: ViewAt): number {
+  const a = onScreen(object, viewAt);
+  let gap = Infinity;
+  for (const other of others) {
+    const b = onScreen(other, viewAt);
+    // L'écart horizontal compte plus : deux objets l'un au-dessus de l'autre se voient moins groupés
+    gap = Math.min(gap, Math.hypot(a.x - b.x, (a.y - b.y) * 0.5));
+  }
+  return gap;
+}
+
+/** Un nouvel objet en haut, à la place la plus éloignée des autres parmi quelques essais. */
+function spawnSpread(
+  weights: readonly number[],
+  viewAt: ViewAt,
+  random: Random,
+  others: readonly FallingObject[],
+): FallingObject {
+  let best = spawnObject(weights, viewAt, random, "top");
+  let bestGap = gapToOthers(best, others, viewAt);
+  for (let i = 1; i < CANDIDATES; i++) {
+    const candidate = spawnObject(weights, viewAt, random, "top");
+    const gap = gapToOthers(candidate, others, viewAt);
+    if (gap > bestGap) [best, bestGap] = [candidate, gap];
+  }
+  return best;
+}
+
+/** Crée les objets du démarrage, répartis sur tout l'écran (largeur couverte régulièrement). */
 export function createObjects(
   count: number,
   weights: readonly number[],
@@ -137,7 +183,13 @@ export function createObjects(
   random: Random,
 ): FallingObject[] {
   if (weights.length === 0) return []; // aucune forme utilisable : rien ne tombe
-  return Array.from({ length: count }, () => spawnObject(weights, viewAt, random, "anywhere"));
+  const start = random();
+  return Array.from({ length: count }, (_, i) => {
+    const object = spawnObject(weights, viewAt, random, "anywhere");
+    const place = (start + i * GOLDEN_RATIO) % 1; // de 0 (bord gauche) à 1 (bord droit)
+    object.baseX = (place * 2 - 1) * viewAt(object.z).halfWidth;
+    return object;
+  });
 }
 
 /** Avance les `active` premiers objets et remplace en haut ceux qui sont sortis en bas. */
@@ -152,6 +204,9 @@ export function updateObjects(
 ): void {
   for (let i = 0; i < active; i++) {
     stepObject(objects[i], dt, speed);
-    if (isBelowScreen(objects[i], viewAt)) objects[i] = spawnObject(weights, viewAt, random, "top");
+    if (isBelowScreen(objects[i], viewAt)) {
+      const others = objects.slice(0, active).filter((_, j) => j !== i);
+      objects[i] = spawnSpread(weights, viewAt, random, others);
+    }
   }
 }

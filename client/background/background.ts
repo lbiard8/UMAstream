@@ -15,6 +15,9 @@ export const startBackground: StartBackground = ({ canvas, mode: initialMode }) 
 
   // Chaque forme peut, au pire, représenter tous les objets : réserve de MAX_OBJECTS par forme
   const scene = createScene(canvas, SHAPES, MAX_OBJECTS);
+  // PIÈGE : régler la taille AVANT de placer les objets. Sinon la caméra croit l'écran carré, et les
+  // premiers objets sont tous placés dans un carré au centre (au lieu de toute la largeur).
+  scene.resize(budget.pixelRatio());
   const objects = createObjects(MAX_OBJECTS, scene.weights, scene.viewAt, Math.random);
   const limiter = new FrameLimiter(budget.maxFps);
 
