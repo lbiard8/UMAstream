@@ -13,6 +13,15 @@
   <canvas id="background-canvas" aria-hidden="true" hidden></canvas>
 
   <!-- Les icônes viennent de icons.svg (<use href="icons.svg#nom">), dessinées une seule fois pour tout le site -->
+  <!-- Application de bureau : nouvelle version publiée sur GitHub (client/desktop/update-banner.ts) -->
+  <div id="update-banner" class="update-banner" role="status" hidden>
+    <svg class="icon" aria-hidden="true"><use href="icons.svg#refresh" /></svg>
+    <span>Une nouvelle version d'UMAstream est disponible : <b id="update-version"></b></span>
+    <button id="update-download" type="button" class="primary">Télécharger</button>
+    <button id="update-later" type="button">Plus tard</button>
+    <button id="update-ignore" type="button" class="link">Ignorer cette version</button>
+  </div>
+
   <header>
     <!-- alt="" : le logo est décoratif, le titre "UMAstream" est déjà lu par les lecteurs d'écran -->
     <h1><img class="logo" src="logo.png" alt="" width="45" height="45" />UMA<span>stream</span></h1>

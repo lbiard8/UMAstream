@@ -19,6 +19,8 @@ const bridge: AppBridge = {
     ipcRenderer.on("audio:ended", (_event, pid: number, error: string | null) => callback(pid, error));
   },
   openInBrowser: () => ipcRenderer.invoke("open-browser"),
+  checkForUpdate: () => ipcRenderer.invoke("update:check"),
+  openUpdatePage: () => ipcRenderer.invoke("update:open"),
 };
 
 contextBridge.exposeInMainWorld("umastreamApp", bridge);

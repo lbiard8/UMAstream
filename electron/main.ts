@@ -21,6 +21,7 @@ import { registerIpc } from "./ipc.js";
 import { NativeHelper } from "./native-helper.js";
 import { currentPlatform } from "./platform.js";
 import { ScreenSources } from "./screen-sources.js";
+import { UpdateChecker } from "./update-checker.js";
 
 // --- Emplacements des fichiers -------------------------------------------------
 // En développement (`npm run app`), tout est dans le dossier du projet.
@@ -125,6 +126,9 @@ async function start() {
       if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, ...args);
     },
     openInBrowser: () => shell.openExternal(`${localUrl}/`),
+    // UMASTREAM_TEST_VERSION : en développement seulement, pour essayer le bandeau avec une « vieille » version
+    updates: new UpdateChecker((!app.isPackaged && process.env.UMASTREAM_TEST_VERSION) || app.getVersion()),
+    openExternal: (url) => shell.openExternal(url),
   });
 
   // Liens externes (version navigateur, sites…) : dans le navigateur, jamais dans l'appli

@@ -15,6 +15,7 @@ import { setBackgroundMode } from "../background-loader.js";
 import { $, setStatus } from "../core/dom.js";
 import { ShareError } from "../core/errors.js";
 import { SignalingClient, type SendMessage } from "../core/signaling.js";
+import { setupUpdateBanner } from "../desktop/update-banner.js";
 import { setupAudioPanel, type AudioPanel } from "./audio-panel.js";
 import { startStreamerDiagnostics } from "./diagnostics.js";
 import { setupCopyButton, showPaused, showRoom } from "./live-panel.js";
@@ -50,6 +51,7 @@ export function startStreamerMode(desktopApp: AppBridge | undefined) {
     browserBtn.hidden = false;
     browserBtn.addEventListener("click", () => void desktopApp.openInBrowser());
     audio = setupAudioPanel(desktopApp);
+    setupUpdateBanner(desktopApp); // « une nouvelle version est disponible » (#31)
   }
   const source: CaptureSource = desktopApp
     ? desktopCaptureSource(desktopApp, () => audio?.mixer?.track ?? null)

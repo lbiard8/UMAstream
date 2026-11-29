@@ -54,8 +54,21 @@ export interface ShellApi {
   openInBrowser(): Promise<void>;
 }
 
+/** Une nouvelle version publiée sur GitHub (issue #31). */
+export interface UpdateInfo {
+  version: string; // ex. "0.3.0"
+}
+
+/** « Une nouvelle version est sortie ? » */
+export interface UpdateApi {
+  /** Demande à GitHub la dernière version publiée (null : pas plus récent, ou pas de réponse). */
+  checkForUpdate(): Promise<UpdateInfo | null>;
+  /** Ouvre la page de téléchargement de cette version dans le navigateur. */
+  openUpdatePage(): Promise<void>;
+}
+
 /** Tout ce que l'application de bureau offre à la page. */
-export interface AppBridge extends ScreenSourceApi, AudioCaptureApi, ShellApi {}
+export interface AppBridge extends ScreenSourceApi, AudioCaptureApi, ShellApi, UpdateApi {}
 
 declare global {
   interface Window {

@@ -130,6 +130,9 @@ elle-même : range-la où tu veux.
 C'est prêt : tu peux [streamer ton écran](#streamer-ton-écran).
 
 > **Bon à savoir**
+> - **Nouvelle version** : l'appli le signale toute seule par un bandeau en haut (« Une nouvelle version
+>   d'UMAstream est disponible »). **Télécharger** ouvre sa page sur GitHub ; **Ignorer cette version** ne la
+>   propose plus. Seules les vraies versions sont proposées, pas les versions de test.
 > - **Mettre à jour** : ferme UMAstream, télécharge le nouveau fichier sur la
 >   [page des versions](https://github.com/lbiard8/UMAstream/releases/latest) et installe-le comme la première
 >   fois (Windows : il remplace l'ancienne version ; macOS : remplace l'appli dans Applications ; Linux : installe le nouveau

@@ -5,6 +5,7 @@ import { app, ipcMain } from "electron";
 import type { AudioApp } from "../shared/app-bridge.js";
 import type { NativeHelper } from "./native-helper.js";
 import type { ScreenSources } from "./screen-sources.js";
+import type { UpdateChecker } from "./update-checker.js";
 
 export interface IpcServices {
   screens: ScreenSources;
@@ -13,9 +14,13 @@ export interface IpcServices {
   sendToPage(channel: string, ...args: unknown[]): void;
   /** Ouvre la version navigateur. */
   openInBrowser(): Promise<void>;
+  /** Nouvelles versions publiées sur GitHub. */
+  updates: UpdateChecker;
+  /** Ouvre une adresse dans le navigateur de l'utilisateur. */
+  openExternal(url: string): Promise<void>;
 }
 
-export function registerIpc({ screens, native, sendToPage, openInBrowser }: IpcServices) {
+export function registerIpc({ screens, native, sendToPage, openInBrowser, updates, openExternal }: IpcServices) {
   ipcMain.handle("audio:supported", () => native.audioSupported());
 
   ipcMain.handle("sources:list", () => screens.list());
@@ -39,4 +44,14 @@ export function registerIpc({ screens, native, sendToPage, openInBrowser }: IpcS
   ipcMain.handle("audio:stop", (_event, pid: number) => native.stopCapture(pid));
 
   ipcMain.handle("open-browser", () => openInBrowser());
+
+  // La page ne reçoit que le numéro de version ; l'adresse à ouvrir reste ici (vérifiée par UpdateChecker)
+  ipcMain.handle("update:check", async () => {
+    const update = await updates.check();
+    return update ? { version: update.version } : null;
+  });
+  ipcMain.handle("update:open", async () => {
+    const page = updates.downloadPage;
+    if (page) await openExternal(page);
+  });
 }
